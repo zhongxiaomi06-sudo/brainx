@@ -34,7 +34,14 @@ jobs:
       - name: 安装中文字体（供卡片渲染门禁测量真实字宽）
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          apt-cache show --no-all-versions fonts-noto-cjk > "$RUNNER_TEMP/fonts.txt"
+          file=$(awk '/^Filename: / { print $2; exit }' "$RUNNER_TEMP/fonts.txt")
+          digest=$(awk '/^SHA256: / { print $2; exit }' "$RUNNER_TEMP/fonts.txt")
+          test -n "$file" && test -n "$digest"
+          deb="$RUNNER_TEMP/fonts-noto-cjk.deb"
+          curl -fSL --max-time 120 --retry 2 "https://archive.ubuntu.com/ubuntu/$file" -o "$deb"
+          echo "$digest  $deb" | sha256sum -c -
+          sudo apt-get install -y --no-install-recommends "$deb"
       - name: 执行完整质量门禁
         run: npm run verify:ci
       - name: 保存门禁报告

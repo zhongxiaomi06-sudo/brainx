@@ -12,6 +12,7 @@
  *     —— 行为与拆分前完全一致（默认，BRAINX_EMBED_WORKER 未设 '0' 时）。
  */
 import './env.js';
+import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { startBridge } from './bridge.js';
 import { startScheduler } from './scheduler.js';
@@ -99,7 +100,7 @@ export function startWorkerTasks(db, bus) {
   return { stop: () => handles.forEach((h) => h?.stop?.()) };
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const db = openDb();
   const tasks = startWorkerTasks(db, relayBus(db)); // 事件写表，API 进程泵回浏览器 SSE
   // 保活（2026-08-30 生产事故修复）：bridge/scheduler 的定时器全部 unref——那是嵌入

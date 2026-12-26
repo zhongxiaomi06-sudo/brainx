@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { openDb } from '../src/db.js';
 
-const SEED = new URL('../scripts/demo-offer-seed.mjs', import.meta.url).pathname;
+const SEED = fileURLToPath(new URL('../scripts/demo-offer-seed.mjs', import.meta.url));
 
 function prepareDb() {
   const dir = mkdtempSync(join(tmpdir(), 'demo-offer-seed-'));

@@ -10,6 +10,7 @@
  * 用法：node scripts/eval-ranking.mjs --cutoff-at <ISO> --window-days <1-365>
  *      [--runs 5] [--db <path>] [--json]
  */
+import { fileURLToPath } from "node:url";
 import '../src/env.js';
 import { openDb } from '../src/db.js';
 import { labelsForRunAt, RANKING_LABEL_VERSION, validateLabelWindow } from '../src/ranking-labels.js';
@@ -107,7 +108,7 @@ export function evaluate(db, {
   };
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const cutoffAt = arg('cutoff-at', null);
   const windowDays = Number(arg('window-days', ''));
   let labelWindow;

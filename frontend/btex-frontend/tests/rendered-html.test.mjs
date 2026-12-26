@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
+const globalStyles = async () => (await Promise.all(["app/globals-base.css", "app/globals-workbench.css", "app/globals-mobile.css", "app/globals.css"].map(source))).join("\n");
 const source = (name) => readFile(new URL(name, root), "utf8");
 const workbenchSource = async () => (await Promise.all([
   source("app/workbench.tsx"),
@@ -41,7 +42,7 @@ const workbenchSource = async () => (await Promise.all([
   source("app/client-insights-review.tsx"),
 ])).join("\n");
 const cssSource = async () => (await Promise.all([
-  source("app/globals.css"),
+  globalStyles(),
   source("app/workbench-concept.css"),
   source("app/workbench-layout.css"),
   source("app/workbench-next.css"),
@@ -165,7 +166,7 @@ test("preserves engagement, result recording, replay, sync and notifications", a
     workbenchSource(),
     source("app/decision-demo.ts"),
     source("app/engagement-loop.tsx"),
-    source("app/globals.css"),
+    globalStyles(),
   ]);
 
   assert.match(workbench, /function WorkbenchPanel/);

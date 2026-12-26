@@ -5,6 +5,7 @@
  * 用法：node bin/brainx-ltr-export.mjs --cutoff-at <ISO> --window-days <1-365>
  *      [--db <path>] [--out data/ltr-export.jsonl]
  */
+import { fileURLToPath } from "node:url";
 import '../src/env.js';
 import { writeFileSync } from 'node:fs';
 import { openDb, now } from '../src/db.js';
@@ -67,7 +68,7 @@ export function exportRows(db, options) {
   return exportDataset(db, options).rows;
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const cutoffAt = arg('cutoff-at', null);
   const windowDays = Number(arg('window-days', ''));
   let labelWindow;

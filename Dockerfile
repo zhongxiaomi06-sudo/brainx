@@ -9,13 +9,13 @@ FROM node:22.13-bookworm-slim AS builder
 WORKDIR /app
 
 # 先只拷贝依赖清单，最大化利用 Docker layer 缓存（依赖没变就不重装）。
-COPY package.json package-lock.json* ./
-COPY frontend/btex-frontend/package.json frontend/btex-frontend/package-lock.json* ./frontend/btex-frontend/
+COPY package.json package-lock.json ./
+COPY frontend/btex-frontend/package.json frontend/btex-frontend/package-lock.json ./frontend/btex-frontend/
 
 # 后端依赖（mysql2 等）
-RUN npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 # 前端依赖（vinext / next / react …）
-RUN npm --prefix frontend/btex-frontend install --no-audit --no-fund
+RUN npm --prefix frontend/btex-frontend ci --no-audit --no-fund
 
 # 拷贝全部源码后构建前端静态/worker 产物。
 COPY . .

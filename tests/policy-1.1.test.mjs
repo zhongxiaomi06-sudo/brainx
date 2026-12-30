@@ -46,7 +46,12 @@ test('A：自动轮 <2h → 节流跳过冻结，记 SKIPPED_THROTTLED，latestR
   assert.ok(latest.items.length > 0);
 });
 
-test('A：快照变化也不能绕过自动硬间隔；手动 run 仍可立即重算', () => {
+test('A：快照变化也不能绕过自动硬间隔；手动 run 仍可立即重算', t => {
+  const db = openDb(':memory:');
+  t.after(() => db.close());
+  runSync(db, { source: 'ttc', consultant_id: CID, payload: { as_of: new Date().toISOString(), jobs: [
+    { project_id: 'JBASE', company: '原客户', role: '产品经理', active_state: 'OPEN' },
+  ] } });
   const r = recommend(db, CID, { top: 20 }); // 手动路径
   assert.ok(!r.skipped && r.run_id);
   // TTC 分页会让快照不断变化；自动轮仍必须复用两小时内的正式轮次。
@@ -118,7 +123,9 @@ test('1.1：僵尸职位 ≥3 轮零互动 → 活跃 7 折；有互动则不衰
 });
 
 // —— 反馈闭环：buildCtx 全链路 ——
-test('1.1：IGNORE/ACCEPT 回流 buildCtx 的公司记忆与轮次信号', () => {
+test('1.1：IGNORE/ACCEPT 回流 buildCtx 的公司记忆与轮次信号', t => {
+  const db = openDb(':memory:');
+  t.after(() => db.close());
   runSync(db, { source: 'ttc', consultant_id: 'mia', payload: { as_of: new Date().toISOString(), jobs: [
     { project_id: 'JNEG', company: '负向客户', role: '职位A', city: null, pipeline: null, hc: null,
       active_state: 'OPEN', source_url: 'ttc://job/JNEG' },

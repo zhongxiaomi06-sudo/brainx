@@ -171,7 +171,7 @@ export function useWorkbenchEngagement({
       setSync((current) => ({ ...current, state: "RUNNING", errors: [] }));
       notify("正在同步后端快照…");
       try {
-        await brainxFetch("/api/v1/sync-runs", { method: "POST", body: { source: "fixture" } });
+        await brainxFetch("/api/v1/sync-runs", { method: "POST", body: { source: "feishu" } });
         const rec = await brainxFetch<BackendRecommendationRun>("/api/v1/recommendations/run", {
           method: "POST",
         });

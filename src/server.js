@@ -146,8 +146,9 @@ export function createServer(db = openDb(), deps = {}) {
     },
     'POST /api/v1/sync-runs': async (req, res, cid) => {
       const b = await body(req);
+      if (b?.source !== 'feishu') return err(res, 400, 'INVALID_SOURCE', '工作台同步需指定飞书来源');
       try {
-        const out = runSync(db, { source: b?.source || 'fixture', consultant_id: cid, dry_run: !!b?.dry_run });
+        const out = runSync(db, { source: b.source, consultant_id: cid, dry_run: !!b.dry_run });
         json(res, 200, out);
       } catch (e) { err(res, 502, 'SYNC_FAILED', String(e.message).slice(0, 300)); }
     },

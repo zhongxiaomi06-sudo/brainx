@@ -102,7 +102,9 @@ test('状态机：旧 WATCHED 状态折叠为待开始，查看后归一为 VIEW
 });
 
 /* ⑤ captured_at：无变化不回刷，事实变化才前进 */
-test('captured_at：重复同事实同步不前进，事实变化才前进', () => {
+test('captured_at：重复同事实同步不前进，事实变化才前进', t => {
+  const db = openDb(':memory:');
+  t.after(() => db.close());
   const job = { project_id: 'P-FW-CAP', company: '甲方', role: '后端', city: '北京',
     pipeline: '初步接触', hc: null, active_state: 'OPEN', relation: null, source_url: null };
   runSync(db, { source: 'bridge', consultant_id: 'felix',

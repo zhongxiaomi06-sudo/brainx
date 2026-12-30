@@ -38,7 +38,7 @@ if (BOUND_CONSULTANT_ID && !recommendations.consultants()
 // —— 工具实现（与 server.js 路由同一套领域函数，输出原样 JSON）——
 
 // 黑名单：外露前必须先补守门的工具（工具外露白名单 §4 硬前置 1a/1c）。
-// brainx_sync_now —— 默认 source='fixture' + dry_run=false 会把决策库刷成测试数据；
+// brainx_sync_now —— 同步须显式指定来源，继续禁止外露；
 // brainx_talent  —— 无 cid 隔离（补完 brainx_talent_mine 改造后才可移出）。
 // 定义保留在 TOOLS 里（tests/mcp-write-guard.test.mjs 静态扫描依赖），但 list/call 双拦。
 const BLOCKED_TOOLS = new Set([
@@ -243,9 +243,9 @@ const TOOLS = {
   },
   brainx_sync_now: {
     description: '触发一次同步（source: fixture|feishu；dry_run=true 只校验不落库）',
-    inputSchema: { type: 'object', required: ['consultant_id'], properties: {
+    inputSchema: { type: 'object', required: ['consultant_id', 'source'], properties: {
       consultant_id: { type: 'string' }, source: { type: 'string' }, dry_run: { type: 'boolean' } } },
-    run: ({ consultant_id: cid, source = 'fixture', dry_run = false }) =>
+    run: ({ consultant_id: cid, source, dry_run = false }) =>
       runSync(db, { source, consultant_id: cid, dry_run }),
   },
   brainx_profile: {

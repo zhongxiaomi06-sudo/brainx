@@ -72,9 +72,15 @@ const hashInput = (jobs) => {
  * payload：桥接器直接喂规范化职位（source='bridge'），跳过文件/CLI 读取。
  * 关系落位守卫：payload 声明了 consultant_owner 时，只有属主本人同步才写关系行。
  */
-export function runSync(db, { source = 'fixture', consultant_id = 'felix', dry_run = false, payload = null } = {}) {
+export function runSync(db, { source, consultant_id = 'felix', dry_run = false, payload = null } = {}) {
   const t0 = now();
-  const loaded = payload ?? (source === 'feishu' ? fetchFeishuJobs() : loadFixture());
+  if (!source || typeof source !== 'string' || !source.trim()) throw new Error('必须明确同步来源');
+  if (payload == null && !['feishu', 'fixture'].includes(source)) throw new Error('来源缺少同步数据');
+  const sample = source === 'fixture';
+  if (sample && !dry_run && (process.env.NODE_ENV === 'production' || db.prepare('PRAGMA database_list').get().file !== '')) {
+    throw new Error('样例仅允许在非生产内存库写入');
+  }
+  const loaded = payload ?? (sample ? loadFixture() : fetchFeishuJobs());
   const envelope = normalizeSourcePayload(loaded, { source, receivedAt: t0 });
   const { as_of } = envelope;
   const jobs = envelope.records.flatMap(splitFixtureJob);
@@ -115,8 +121,10 @@ export function runSync(db, { source = 'fixture', consultant_id = 'felix', dry_r
     complete: !!complete, errors, warnings, created_at: completed_at,
   }) : null;
 
-  db.exec('BEGIN');
+  db.exec('BEGIN IMMEDIATE');
   try {
+    const mixed = db.prepare(`SELECT 1 FROM sync_runs WHERE rows_read > 0 AND (source = 'fixture') != ? LIMIT 1`).get(Number(sample));
+    if (mixed && valid.length) throw new Error('样例与正式来源禁止混写，请使用独立数据库');
     db.prepare(`INSERT INTO sync_runs
       (sync_id, consultant_id, source, as_of, rows_expected, rows_read, complete, errors, input_hash, started_at, completed_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
